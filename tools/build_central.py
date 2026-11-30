@@ -44,6 +44,7 @@ def parse(text,kind,country):
 def identity(r):
     n=norm(r['name']);n=re.sub(r'\s*\[(?:not 24/7|test)\]|\s*\(test\)|\s*\((?:\d{3,4}p|[248]k|f?hd|sd)\)|\s+\b(?:fhd|uhd|hd|sd|\d{3,4}p|[248]k)\b(?=\s*(?:\[|$))','',n).strip()
     if r['type']=='TV' and r['country']=='Costa Rica':
+        if re.fullmatch(r'teletica(?: (?:canal )?7)?(?: costa rica| \(costa rica\))?',n):n='teletica 7'
         m=re.fullmatch(r'(?:repretel(?: canal)? |canal )(2|4|6|11)(?: \(costa rica\))?',n)
         if m:n='repretel '+m[1]
         for number,brand in [(7,'teletica'),(13,'sinart'),(14,'tvn')]:
