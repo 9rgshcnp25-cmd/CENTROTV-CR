@@ -29,5 +29,4 @@ body.vod-section main{grid-template-columns:minmax(0,1fr) 62px}body.vod-section.
 
 #watermark134{position:absolute;top:12px;left:12px;width:52px;height:52px;object-fit:contain;opacity:.38;pointer-events:none;z-index:30}#stage{position:relative}#feedbackDialog134 textarea{display:block;width:100%;margin:12px 0;box-sizing:border-box}#feedbackDialog134 label{display:block;margin:8px 0}#feedback134{font-size:12px}#aboutDialog134,#feedbackDialog134{max-width:min(90vw,480px)}
 
-/* Compact header and search row */
-header .header-actions{margin-left:auto;display:flex;align-items:center;gap:6px;flex:none} header .header-actions button,header .header-actions #browse{margin-left:0} aside .browse-tools{align-items:center;min-width:0} aside .browse-tools #search{flex:1;min-width:0;width:0;margin:0;box-sizing:border-box} aside .browse-tools button{flex:none} @media(max-width:420px){header .header-actions{gap:3px}header .header-actions button{padding:5px 7px}header .brand{font-size:13px}}
+#watermark134{width:clamp(28px,4vw,52px);height:clamp(28px,4vw,52px)}
