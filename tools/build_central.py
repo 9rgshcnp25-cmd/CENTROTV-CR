@@ -76,6 +76,11 @@ def fetch(s):
         if not rows:raise ValueError('sin registros')
         return key,rows,None
     except Exception as e:return key,None,str(e)
+def merge_catalog(previous, reviewed, stored):
+    # A successful provider refresh is not evidence that omitted stations are permanently gone.
+    # Keep previous URLs as alternatives, with current metadata preferred on matching URLs.
+    return build([*SEED,*reviewed,*[r for key in sorted(stored) for r in stored[key]],*previous],previous)
+
 def main():
     p=argparse.ArgumentParser();p.add_argument('--root',type=Path,default=ROOT);a=p.parse_args();out=a.root/'webapp'/'live_catalog.json';cache=a.root/'tools'/'central_sources.json';previous=json.loads(out.read_text())['items'] if out.exists() else [];stored=json.loads(cache.read_text()) if cache.exists() else {};errors={};success=0
     with concurrent.futures.ThreadPoolExecutor(max_workers=8) as ex:
@@ -90,7 +95,7 @@ def main():
             if r.get('type') in ('TV','Radio'):
                 x=row(r.get('name'),r.get('url'),r['type'],r.get('country','Internacional'),r.get('logo'),r.get('epg'),r.get('category'))
                 if x:reviewed.append(x)
-    items=build([*SEED,*reviewed,*[r for key in sorted(stored) for r in stored[key]]],previous)
+    items=merge_catalog(previous, reviewed, stored)
     if len(items)<100 or previous and len(items)<len(previous)*.8:raise SystemExit('Catálogo incompleto: no se publica.')
     doc=dict(schema=1,revision=hashlib.sha256(json.dumps(items,ensure_ascii=False,sort_keys=True).encode()).hexdigest(),generated=datetime.now(timezone.utc).isoformat(),failedSources=sorted(errors),items=items)
     for path,data in [(cache,stored),(out,doc)]:
