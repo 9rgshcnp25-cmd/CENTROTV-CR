@@ -66,7 +66,7 @@ def build(rows,previous=()):
         if canonical['country']=='Costa Rica' and re.fullmatch(r'(?:repretel|teletica|sinart|tvn) \d+',k.split('|')[-1]):name=k.split('|')[-1].title().replace('Sinart','SINART').replace('Tvn','TVN')
         for r in sorted(items,key=lambda r:r['url']):result.append(dict(r,id=sid,name=name,country=canonical['country'],type=canonical['type'],logo=next((x['logo'] for x in items if x['logo']),''),category=canonical['category'],epg=canonical['epg']))
     return result
-SEED=[row('RMRC Radio','https://stream-176.zeno.fm/kkm1fxheplqvv','Radio','Costa Rica'),row('Quince UCR','https://wowza.ucr.ac.cr/quinceucr/_definst_/quinceucr.stream/playlist.m3u8','TV','Costa Rica','','QuinceUCR.cr'),row('France 24 Español · TV','https://live.france24.com/hls/live/2037220/F24_ES_HI_HLS/master_5000.m3u8','TV','Francia'),row('DW Español · TV','https://dwamdstream104.akamaized.net/hls/live/2015530/dwstream104/stream04/streamPlaylist.m3u8','TV','Alemania'),row('RTVE 24 Horas','https://ztnr.rtve.es/ztnr/1694255.m3u8','TV','España'),row('Señal Colombia','https://streaming.rtvc.gov.co/TV_Senal_Colombia_live/smil:live.smil/playlist.m3u8','TV','Colombia')]
+SEED=[row('AMOR ETERNO JEREMÍAS 31:3','https://https.nvradios.com/radio/9300/radio.mp3','Radio','Argentina','https://i.postimg.cc/CwBpQfw9/Captura-de-pantalla-2026-11-30-174954.png','','Radio Cristiana'),row('RMRC Radio','https://stream-176.zeno.fm/kkm1fxheplqvv','Radio','Costa Rica'),row('Quince UCR','https://wowza.ucr.ac.cr/quinceucr/_definst_/quinceucr.stream/playlist.m3u8','TV','Costa Rica','','QuinceUCR.cr'),row('France 24 Español · TV','https://live.france24.com/hls/live/2037220/F24_ES_HI_HLS/master_5000.m3u8','TV','Francia'),row('DW Español · TV','https://dwamdstream104.akamaized.net/hls/live/2015530/dwstream104/stream04/streamPlaylist.m3u8','TV','Alemania'),row('RTVE 24 Horas','https://ztnr.rtve.es/ztnr/1694255.m3u8','TV','España'),row('Señal Colombia','https://streaming.rtvc.gov.co/TV_Senal_Colombia_live/smil:live.smil/playlist.m3u8','TV','Colombia')]
 def fetch(s):
     key,url,kind,country=s
     try:
@@ -83,7 +83,14 @@ def main():
             if error:errors[k]=error
             else:stored[k]=rows;success+=1
     if not success:raise SystemExit('Ninguna fuente respondió: se conserva catálogo anterior.')
-    items=build([*SEED,*[r for key in sorted(stored) for r in stored[key]]],previous)
+    approved=a.root/'tools'/'approved_public_channels.json'
+    reviewed=[]
+    if approved.exists():
+        for r in json.loads(approved.read_text(encoding='utf-8-sig')):
+            if r.get('type') in ('TV','Radio'):
+                x=row(r.get('name'),r.get('url'),r['type'],r.get('country','Internacional'),r.get('logo'),r.get('epg'),r.get('category'))
+                if x:reviewed.append(x)
+    items=build([*SEED,*reviewed,*[r for key in sorted(stored) for r in stored[key]]],previous)
     if len(items)<100 or previous and len(items)<len(previous)*.8:raise SystemExit('Catálogo incompleto: no se publica.')
     doc=dict(schema=1,revision=hashlib.sha256(json.dumps(items,ensure_ascii=False,sort_keys=True).encode()).hexdigest(),generated=datetime.now(timezone.utc).isoformat(),failedSources=sorted(errors),items=items)
     for path,data in [(cache,stored),(out,doc)]:
