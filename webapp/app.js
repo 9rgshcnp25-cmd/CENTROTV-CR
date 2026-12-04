@@ -212,9 +212,9 @@ refreshVodCatalog();
 $('backVod').onclick=()=>{vodBrowse=true;setBrowse(true);render()};document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!full&&!vodBrowse&&['Películas','Series','Documentales'].includes($('filter').value)&&!document.querySelector('dialog[open]')){e.preventDefault();$('backVod').click()}});
 
 function platform134(){const ua=navigator.userAgent;if(/iPad/i.test(ua)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)return 'iPadOS';if(/iPhone|iPod/i.test(ua))return 'iOS';if(/Android/i.test(ua))return /TV|AFT|BRAVIA/i.test(ua)?'Android TV':'Android';if(/Windows/i.test(ua))return 'Windows';return 'Web';}
-$('about134').onclick=()=>{$('aboutPlatform134').textContent='1.3.5 · '+platform134()+' (Web)';$('aboutDialog134').showModal()};
+$('about134').onclick=()=>{$('aboutPlatform134').textContent='1.3.9 · '+platform134()+' (Web)';$('aboutDialog134').showModal()};
 $('feedback134').onclick=()=>$('feedbackDialog134').showModal();
-$('feedbackForm134').onsubmit=e=>{e.preventDefault();const msg=$('feedbackText134').value.trim();if(!msg)return;const text=`CENTROTV-CR 1.3.5 · ${platform134()} (Web)\n${$('feedbackKind134').value} · ${$('feedbackRating134').value}/5\n${msg}`;window.location.href='mailto:ucampoca@gmail.com?subject='+encodeURIComponent('Feedback CENTROTV-CR')+'&body='+encodeURIComponent(text);$('feedbackDialog134').close();};
+$('feedbackForm134').onsubmit=e=>{e.preventDefault();const msg=$('feedbackText134').value.trim();if(!msg)return;const text=`CENTROTV-CR 1.3.9 · ${platform134()} (Web)\n${$('feedbackKind134').value} · ${$('feedbackRating134').value}/5\n${msg}`;window.location.href='mailto:ucampoca@gmail.com?subject='+encodeURIComponent('Feedback CENTROTV-CR')+'&body='+encodeURIComponent(text);$('feedbackDialog134').close();};
 
 $('restore134').onclick=()=>{archived134.clear();saveArchive134();render();$('aboutDialog134').close();};
 
